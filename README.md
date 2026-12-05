@@ -1,3 +1,3 @@
 # ROAD - Roadway Observability for Anomaly Detection
 --- 
-Testing Commit
+Daemon process constantly grabing roadway incidents.
