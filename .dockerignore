@@ -1,0 +1,10 @@
+.git/ 
+__pycache__/ 
+*.pyc 
+.ipynb_checkpoints/ 
+IRIS_INC_Daemon/data/ 
+IRIS_INC_Daemon/logs/ 
+*.parquet 
+*.log 
+.env 
+.venv/ 
