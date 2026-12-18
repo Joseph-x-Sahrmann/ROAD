@@ -1,0 +1,6 @@
+Processing TH100_NB: 273 files
+five_minute: 314496 rows
+generic_baseline: 12 rows
+seasonal_baseline: 24192 rows
+data_quality: 1092 rows
+file_audit: 273 rows

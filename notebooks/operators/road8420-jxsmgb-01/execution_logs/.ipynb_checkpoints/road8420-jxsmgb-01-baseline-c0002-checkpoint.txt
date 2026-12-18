@@ -1,0 +1,6 @@
+Processing 94_EB: 3367 files
+five_minute: 2987712 rows
+generic_baseline: 114 rows
+seasonal_baseline: 229824 rows
+data_quality: 10374 rows
+file_audit: 3367 rows

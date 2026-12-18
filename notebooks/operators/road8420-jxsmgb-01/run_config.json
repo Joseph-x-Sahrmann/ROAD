@@ -1,0 +1,28 @@
+{
+    "run_id": "road8420-jxsmgb-01",
+    "namespace": "gp-engine-mizzou-dsa-cloud",
+    "pvc": "road8420-jxsmgb-01-pv",
+    "storage_class": "rook-cephfs",
+    "storage_size": "10Gi",
+    "pull_secret": "",
+    "images": {
+        "work_plan": "gitlab-registry.nrp-nautilus.io/joseph-sahrmann/road/work-plan:latest",
+        "baseline": "gitlab-registry.nrp-nautilus.io/joseph-sahrmann/road/baseline:latest"
+    },
+    "local_zip": "/home/jovyan/ROAD/data/MayFly.zip",
+    "corridors": [],
+    "date_start": null,
+    "date_end": null,
+    "reference_start": null,
+    "reference_end": null,
+    "exclude_dates": [],
+    "speed_column": "speed",
+    "min_valid_bins_speed": 8,
+    "min_valid_bins_occupancy": 8,
+    "min_detector_fraction": 0.5,
+    "min_generic_days": 3,
+    "min_seasonal_days": 3,
+    "threads": 2,
+    "duckdb_memory": "1GB",
+    "max_parallel_jobs": 3
+}

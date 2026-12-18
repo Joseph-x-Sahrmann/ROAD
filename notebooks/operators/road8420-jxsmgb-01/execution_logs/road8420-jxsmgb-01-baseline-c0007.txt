@@ -1,0 +1,6 @@
+Processing TH610_EB: 546 files
+five_minute: 550368 rows
+generic_baseline: 21 rows
+seasonal_baseline: 42336 rows
+data_quality: 1911 rows
+file_audit: 546 rows

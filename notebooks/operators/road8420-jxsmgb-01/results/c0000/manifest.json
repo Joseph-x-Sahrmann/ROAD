@@ -1,0 +1,27 @@
+{
+    "run_id": "road8420-jxsmgb-01",
+    "cor_id": "694_EB",
+    "task_id": "c0000",
+    "outputs": [
+        {
+            "name": "five_minute.parquet",
+            "rows": 3695328
+        },
+        {
+            "name": "generic_baseline.parquet",
+            "rows": 141
+        },
+        {
+            "name": "seasonal_baseline.parquet",
+            "rows": 284256
+        },
+        {
+            "name": "data_quality.parquet",
+            "rows": 12831
+        },
+        {
+            "name": "file_audit.parquet",
+            "rows": 4186
+        }
+    ]
+}

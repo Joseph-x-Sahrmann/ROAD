@@ -1,0 +1,45 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: road8420-jxsmgb-01-baseline-c0005
+  labels:
+    app: road_8420
+    road-run: road8420-jxsmgb-01
+    road-batch: "2"
+spec:
+  template:
+    metadata:
+      labels:
+        app: road_8420
+        road-run: road8420-jxsmgb-01
+        road-batch: "2"
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: baseline
+        image: gitlab-registry.nrp-nautilus.io/joseph-sahrmann/road/baseline:latest
+        command: ["python", "/app/baseline.py"]
+        env:
+        - name: TASK_ID
+          value: "c0005"
+        volumeMounts:
+        - mountPath: /data
+          name: pod-storage
+        - mountPath: /scratch
+          name: scratch
+        resources:
+          limits:
+            memory: 4Gi
+            cpu: "2"
+          requests:
+            memory: 4Gi
+            cpu: "2"
+      volumes:
+      - name: pod-storage
+        persistentVolumeClaim:
+          claimName: road8420-jxsmgb-01-pv
+      - name: scratch
+        emptyDir: {}
+      restartPolicy: Never
+  backoffLimit: 0
+  activeDeadlineSeconds: 7200

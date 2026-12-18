@@ -1,0 +1,6 @@
+Processing TH252_NB: 364 files
+five_minute: 393120 rows
+generic_baseline: 15 rows
+seasonal_baseline: 30240 rows
+data_quality: 1365 rows
+file_audit: 364 rows

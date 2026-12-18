@@ -1,0 +1,36 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: road8420-jxsmgb-01-work-plan
+  labels:
+    app: road_8420
+    road-run: road8420-jxsmgb-01
+spec:
+  template:
+    metadata:
+      labels:
+        app: road_8420
+        road-run: road8420-jxsmgb-01
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: work-plan-creator
+        image: gitlab-registry.nrp-nautilus.io/joseph-sahrmann/road/work-plan:latest
+        command: ["python", "/app/work_plan_creator.py"]
+        volumeMounts:
+        - mountPath: /data
+          name: pod-storage
+        resources:
+          limits:
+            memory: 1Gi
+            cpu: "1"
+          requests:
+            memory: 1Gi
+            cpu: "1"
+      volumes:
+      - name: pod-storage
+        persistentVolumeClaim:
+          claimName: road8420-jxsmgb-01-pv
+      restartPolicy: Never
+  backoffLimit: 0
+  activeDeadlineSeconds: 7200

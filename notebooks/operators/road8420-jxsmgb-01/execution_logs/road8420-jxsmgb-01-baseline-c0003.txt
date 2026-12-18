@@ -1,0 +1,6 @@
+Processing 94_WB: 2275 files
+five_minute: 2044224 rows
+generic_baseline: 78 rows
+seasonal_baseline: 157248 rows
+data_quality: 7098 rows
+file_audit: 2275 rows

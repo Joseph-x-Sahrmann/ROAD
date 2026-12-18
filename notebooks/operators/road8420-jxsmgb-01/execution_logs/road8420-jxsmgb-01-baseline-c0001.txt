@@ -1,0 +1,6 @@
+Processing 694_WB: 3094 files
+five_minute: 2751840 rows
+generic_baseline: 105 rows
+seasonal_baseline: 211680 rows
+data_quality: 9555 rows
+file_audit: 3094 rows

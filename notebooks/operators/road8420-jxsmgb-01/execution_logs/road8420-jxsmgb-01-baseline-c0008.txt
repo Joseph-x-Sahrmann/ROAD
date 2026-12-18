@@ -1,0 +1,6 @@
+Processing TH610_WB: 637 files
+five_minute: 628992 rows
+generic_baseline: 24 rows
+seasonal_baseline: 48384 rows
+data_quality: 2184 rows
+file_audit: 637 rows
