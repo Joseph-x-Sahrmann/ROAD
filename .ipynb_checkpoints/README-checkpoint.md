@@ -1,3 +1,4 @@
 # ROAD - Roadway Observability for Anomaly Detection
 --- 
-Daemon process constantly grabing roadway incidents.
+> SCOPE: This project will be focused on the refinement of data collected during DSA_8080 Case Study
+
