@@ -3,5 +3,6 @@
 **/__pycache__
 notebooks/operators
 tests
-*.zip
-!data/*.zip
+data
+**/*.zip
+**/*.parquet

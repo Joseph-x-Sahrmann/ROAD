@@ -3,14 +3,14 @@ kind: Pod
 metadata:
   name: __POD_NAME__
   labels:
-    app: road-8420
+    app: road_8420
     road-run: __RUN_ID__
 spec:
   automountServiceAccountToken: false
   containers:
   - name: pod-pvc
     image: __IMAGE__
-    command: ["sh", "-c", "mkdir -p /data/work && sleep 3600"]
+    command: ["sh", "-c", "mkdir -p /data/work /data/input && sleep 7200"]
     resources:
       limits:
         memory: 128Mi

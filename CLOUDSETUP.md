@@ -1,65 +1,58 @@
-# NRP execution
+# road_8420 | NRP execution
 
-## 1. Prepare the notebook environment
+## 1. Prepare Jupyter
 
-Once the GitLab images have been built, pull the repository to NRP and open the notebooks in Jupyter. Install the notebook dependencies in the environment used by your notebook kernel.
+After both GitLab images are built, pull the updated code into NRP and open the notebooks. Install the dependencies in the environment used by the notebook kernel.
 
-```bash
+~~~bash
 python -m pip install -r requirements-notebook.txt
-```
+~~~
 
-Confirm that kubectl is installed and that you are authenticated to the correct Nautilus context and assigned namespace. The notebooks will execute kubectl directly rather than authenticate through a Python API. If your registry is private, set the name of an existing image pull secret in notebook 01. Do not put credentials or kubeconfig into Git.
-
-The PVC uses rook-cephfs and ReadWriteMany, based on the supplied Kubernetes examples. Confirm the storage class is available for your namespace. The default PVC is 10 GiB, which can be changed in notebook 01. Each baseline Job requests 2 CPUs and 4 GiB of memory. The default of three concurrent Jobs will therefore request up to 6 CPUs and 12 GiB of memory, in addition to any other workload in the namespace.
+Confirm kubectl is authenticated to Nautilus and that you have access to your assigned namespace. Set PULL_SECRET to the name of an existing image pull secret if your registry requires one.
 
 ## 2. Configure the run
 
-Open notebook 01 and set the following inputs in the configuration cell.
+Set the following in notebook 01.
 
-- Context and assigned namespace.
-- Run ID. Use a new ID for every new execution.
-- GitLab registry location and commit short SHA.
-- Optional registry secret.
-- Corridors and date range. Leave these empty to identify the complete set of corridors.
-- Speed column and the source speed unit (mph or km/h).
-- Historical reference dates and dates to exclude. The date being investigated should not be part of its own baseline.
-- Minimum number of observations, historical days and concurrent Jobs.
+- NAMESPACE: your assigned NRP namespace.
+- RUN_ID: the identifier for this run. The default is road8420-jxsmgb-01.
+- REGISTRY and IMAGE_TAG: the GitLab registry path and short SHA from the new image build.
+- LOCAL_DATA_DIR: the directory of Parquet files accessible from the NRP notebook kernel. The default is data/parquets in the project repository. You can point to an existing directory instead.
+- STORAGE_CLASS: a storage class available to your namespace. The default is rook-cephfs with ReadWriteMany.
+- STORAGE_SIZE: space for the source Parquets and results, 10Gi by default.
+- SPEED_COLUMN: speed or espeed, already in MPH.
+- Corridor and date filters, reference period, excluded dates, coverage thresholds, thread count and maximum parallel Jobs.
 
-All other notebooks will use the run ID to retrieve the configuration created in notebook 01. We are not using a separate configuration framework.
+Each baseline Job requests 2 CPUs and 4 GiB of memory by default. Three concurrent Jobs request up to 6 CPUs and 12 GiB of memory.
 
 ## 3. Execute the notebooks
 
 | Notebook | Goal |
 | --- | --- |
-| 01-Workload_Preparation | Create the PVC, stage the data and generate the work plan |
-| 02-Workload_Execution | Create a manifest per corridor, start each batch of Jobs and retrieve data |
-| 03-Baseline_Visualization | Review data quality, generic statistics, historical bands and seasonality |
-| 99-Cleanup | Remove the resources if execution is stopped before the end of notebook 03 |
+| 01-Workload_Preparation | Create the PVC, copy the Parquets to it and save the work plan |
+| 02-Workload_Execution | Generate and run one Job per corridor in batches, then copy back the results |
+| 03-Baseline_Visualization | Inspect data quality, generic statistics, historical bands and seasonality |
+| 99-Cleanup | Remove run resources if execution stops before the end of notebook 03 |
 
-Execute the cells from top to bottom. Set RUN_ID in notebooks 02, 03 and 99 to the ID established in notebook 01.
+Notebook 01 creates a transfer Pod that mounts the PVC at /data. The following commands illustrate the two directions of transfer; the notebook cells use the configured variables.
 
-The work plan and Jobs are generated under notebooks/operators/<run-id>. The generated manifest is based on the template in k8s. This gives us the ability to inspect the individual Jobs before submitting them. The manifests are not meant to be executed directly from the template directory before the placeholders have been populated.
+~~~bash
+kubectl -n "$NAMESPACE" cp "$LOCAL_DATA_DIR" "$TRANSFER_POD:/data/input/parquets"
+kubectl -n "$NAMESPACE" cp "$TRANSFER_POD:/data/results" "$RESULTS_DIR"
+~~~
 
-The temporary Pod is only needed to copy files to and from the PVC. The PVC is not attached to the Jupyter container itself. Each Job saves the calculated data to the PVC, and notebook 02 copies the results back to the local operators directory.
+The Parquets must already be accessible on the NRP notebook filesystem. These commands run from that environment, not directly from your desktop. The destination directory of the first copy must not already exist.
 
-## 4. Troubleshooting
+NRP's [Moving Data guide](https://nrp.ai/documentation/userdocs/storage/move-data/) discourages bulk transfers through kubectl cp. Confirm the transfer is permitted for your dataset.
 
-The kubectl commands are visible in the notebook cells so you can identify which step failed. A command prefixed with ! is executed by the Jupyter shell. _exit_code is the return code set by IPython; a nonzero result means the command failed. The checks stop a dependent step from running after a failure.
+Set RUN_ID in notebooks 02, 03 and 99 to the ID from notebook 01. The plan, generated YAML, logs and retrieved results are under notebooks/operators/<run-id>. The results are saved directly to the notebook repository.
 
-If a Job remains Pending or fails, inspect the Jobs, Pods and their events in NRP. A wait command can time out rather than return immediately when a Job fails. Interrupt the wait if you can see that it has failed, and investigate the workload before continuing. Common issues include the image tag, registry access, quotas and the storage class. If a transfer fails, remove the incomplete local results directory only after inspecting it, remove the existing transfer Pod if necessary, and rerun the transfer steps. The PVC will still contain the results.
+The transfer Pod runs for up to two hours. If it expires, delete that Pod and rerun its creation cell. If the source copy fails, run notebook 99 to remove the incomplete run before retrying. If the results copy fails, inspect or move the incomplete local results directory before retrying the copy with a ready transfer Pod.
 
-For this proof of concept, the notebooks use kubectl create and do not automatically replace an existing Job or PVC. If an execution fails, retain what you need, run notebook 99, and start again with a new run ID. This avoids inadvertently executing the same Job twice against the same data.
+## 4. Cleanup
 
-## 5. Cleanup (required)
+Run the cleanup section of notebook 03 after verifying the results are local. Use notebook 99 if execution stops earlier.
 
-Run the last section of notebook 03 once the results are available locally. If you stop before then, run notebook 99 with the same run ID. Review the displayed resources and type the requested confirmation. Jobs are removed first, then any remaining Pods and finally the PVC.
+Review the generated Job and Pod listing, then type the requested confirmation. The cleanup cells remove the Jobs, Pods and PVC labeled for this run. Confirm the last listing is empty and review execution_logs/cleanup.txt.
 
-The kubectl selector contains the project and run labels so it will not delete unrelated resources in the namespace. The final commands verify that no resources with those labels remain and save the output to execution_logs/cleanup.txt.
-
-Do not delete the actual NRP-assigned namespace unless NRP has explicitly authorized that namespace for deletion. This project removes the resources from the namespace rather than deleting the namespace itself.
-
-## References
-
-- [NRP storage](https://nrp.ai/documentation/userdocs/storage/ceph/)
-- [Kubernetes Jobs](https://kubernetes.io/docs/concepts/workloads/controllers/job/)
-- [kubectl cp](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_cp/)
+The original local Parquets and the retrieved results remain available. Keep the assigned NRP namespace for other work; do not delete a shared namespace.

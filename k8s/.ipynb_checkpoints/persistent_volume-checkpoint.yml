@@ -3,7 +3,7 @@ kind: PersistentVolumeClaim
 metadata:
   name: __PVC__
   labels:
-    app: road-8420
+    app: road_8420
     road-run: __RUN_ID__
 spec:
   storageClassName: __STORAGE_CLASS__

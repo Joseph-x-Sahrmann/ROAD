@@ -8,8 +8,9 @@ CONFIG_FILE = DATA_DIR / 'work' / 'run_config.json'
 
 def create_work_plan(data_dir, config):
     input_dir = data_dir / 'input' / 'parquets'
-    files = sorted(input_dir.glob('*.parquet'))
+    files = sorted(input_dir.rglob('*.parquet'))
     corridors = {}
+    seen = set()
 
     # group the detector-day files by corridor
     for file in files:
@@ -23,9 +24,13 @@ def create_work_plan(data_dir, config):
         if config['date_end'] and day > config['date_end']:
             continue
 
+        if file.name in seen:
+            raise ValueError(f'Duplicate detector-day file: {file.name}')
+        seen.add(file.name)
+
         if cor_id not in corridors:
             corridors[cor_id] = []
-        corridors[cor_id].append({'name': file.name, 'detector': detector, 'day': day})
+        corridors[cor_id].append({'name': file.relative_to(input_dir).as_posix(), 'detector': detector, 'day': day})
 
     if not corridors:
         raise ValueError('No source files found for the selected corridors and dates.')

@@ -8,16 +8,15 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'scripts'))
 
-from initialize_data import copy_data
 from work_plan_creator import create_work_plan
 from baseline import run_baseline
 from make_fixture import make_fixture
 from notebook_ops import write_manifest
 
 CONFIG = {
-    'run_id': 'fixture-v2', 'corridors': [], 'date_start': None, 'date_end': None,
+    'run_id': 'fixture-v4', 'corridors': [], 'date_start': None, 'date_end': None,
     'reference_start': None, 'reference_end': None, 'exclude_dates': ['2026-10-26'],
-    'speed_column': 'speed', 'speed_unit': 'mph', 'threads': 2, 'duckdb_memory': '1GB',
+    'speed_column': 'speed', 'threads': 2, 'duckdb_memory': '1GB',
     'min_valid_bins_speed': 8, 'min_valid_bins_occupancy': 8,
     'min_detector_fraction': 0.5, 'min_generic_days': 3, 'min_seasonal_days': 3
 }
@@ -26,14 +25,18 @@ CONFIG = {
 def test_processing():
     with TemporaryDirectory() as temp:
         root = Path(temp)
-        seed = root / 'seed'
         data = root / 'data'
-        make_fixture(seed / 'MayFly.zip')
+        source = data / 'input' / 'parquets'
+        make_fixture(source)
 
-        copy_data(seed, data / 'input' / 'parquets', check=True)
-        copy_data(seed, data / 'input' / 'parquets')
+        # preserve nested source folders in the plan
+        nested = source / 'TH100_NB'
+        nested.mkdir()
+        for file in source.glob('TH100_NB-*.parquet'):
+            file.rename(nested / file.name)
         plan = create_work_plan(data, CONFIG)
         assert plan['task_count'] == 2
+        assert plan['tasks'][0]['files'][0]['name'].startswith('TH100_NB/')
 
         for task in plan['tasks']:
             run_baseline(data, root / 'scratch' / task['task_id'], CONFIG, task)
@@ -95,7 +98,7 @@ def test_processing():
         # check the baseline template and the optional registry secret
         template = ROOT / 'k8s' / 'job_baseline_template.yml'
         job_file = root / 'job.yml'
-        values = {'RUN_ID': 'fixture-v2', 'PVC': 'fixture-pv', 'JOB_NAME': 'fixture-job',
+        values = {'RUN_ID': 'fixture-v4', 'PVC': 'fixture-pv', 'JOB_NAME': 'fixture-job',
                   'IMAGE': 'registry/fixture/baseline:test', 'TASK_ID': 'c0000',
                   'BATCH': 1, 'THREADS': 2}
         write_manifest(template, job_file, values, 'registry-secret')
@@ -103,7 +106,8 @@ def test_processing():
         spec = job['spec']['template']['spec']
         assert spec['containers'][0]['env'][0]['value'] == 'c0000'
         assert spec['imagePullSecrets'][0]['name'] == 'registry-secret'
-        assert job['metadata']['labels']['road-run'] == 'fixture-v2'
+        assert job['metadata']['labels']['road-run'] == 'fixture-v4'
+        assert job['metadata']['labels']['app'] == 'road_8420'
 
     print('PASS: two corridor Jobs, five minute data, generic and seasonal baselines, quality data, DST and Job generation.')
 

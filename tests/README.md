@@ -1,7 +1,5 @@
-# Local testing
+# road_8420 | Local testing
 
-Run `python tests/smoke.py` from the project directory after installing the notebook and worker requirements. This creates synthetic telemetry for two corridors and checks the Parquet outputs, five minute calculations, seasonal statistics, missing readings, duplicate timestamps and daylight saving time.
+Install the notebook requirements, then run python tests/smoke.py. The test generates synthetic Parquets for two corridors, including a nested source directory, and runs the work-plan and baseline functions. It checks the output Parquets, MPH speed statistics, coverage, seasonality, missing readings, duplicate timestamps and daylight saving time.
 
-Version 2 was tested against this fixture. The notebook code cells were checked for valid IPython syntax, the YAML files were parsed and notebook 03 generated both plots using the fixture results.
-
-The GitLab CI builds and Kubernetes execution in NRP have not been tested with the actual Mayfly data. Follow CLOUDSETUP.md and review the inputs in notebook 01 before running the Jobs.
+Live validation requires the GitLab images, an NRP namespace and the source Parquet directory. Follow CLOUDSETUP.md to run the copy, processing and cleanup notebooks.

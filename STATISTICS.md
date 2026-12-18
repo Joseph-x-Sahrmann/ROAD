@@ -1,4 +1,4 @@
-# Statistical preprocessing
+# road_8420 | Statistical preprocessing
 
 The purpose of these calculations is to establish a historical reference for each metric. We are using two levels of analysis, the individual detector and the average behavior of the detectors along a corridor. The corridor level gives us a general sense of changes along the roadway, while the detector level allows us to narrow down where those changes took place.
 
@@ -8,7 +8,7 @@ Each normal five minute interval contains ten 30-second readings. Rather than us
 
 | Metric | Aggregation |
 | --- | --- |
-| Speed | Arithmetic mean of the valid recordings, converted to mph if needed |
+| Speed | Arithmetic mean of the valid speed recordings in MPH |
 | Volume | Sum of the ten 30-second counts |
 | Occupancy | Arithmetic mean of the valid recordings |
 
@@ -49,6 +49,6 @@ The P10 to P90 band describes the central 80 percent of the historical observati
 | data_quality.parquet | Expected vs observed and valid data coverage by date |
 | file_audit.parquet | Source row counts, null timestamps and exact duplicates |
 
-The output datasets follow version 1's structure. Each corridor also has a small manifest.json recording its task ID, resulting tables and row counts.
+Each corridor also has a small manifest.json recording its task ID, resulting tables and row counts.
 
 Read the five minute and baseline data based on the scope, cor_id, detector and metric fields. Associate the five minute observations with the seasonal baseline using day_of_week and time_slot. The original UTC bucket identifies the time instant, while the local clock time allows us to establish the appropriate historical reference.

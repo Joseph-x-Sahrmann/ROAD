@@ -1,58 +1,45 @@
-# Project setup
+# road_8420 | Project setup
 
 ## 1. Prepare the GitLab repository
 
-clone the road repository from the NRP gitlab.
-
-The project is separated into the following directories:
+Copy the road_8420 project files to the repository root, including the hidden files. Merge the CI configuration with any unrelated jobs in the repository. If updating an existing checkout, clean up the previous run first and remove these obsolete files if present: `containers/Dockerfile.data`, `scripts/initialize_data.py`, `k8s/job_initialize_data.yml` and `k8s/pod_stage_data.yml`.
 
 | Directory | Purpose |
 | --- | --- |
-| containers | Dockerfiles for the three images |
-| data | Source Mayfly Parquet data or MayFly.zip |
-| k8s | Kubernetes workload templates |
-| notebooks | The sequence of Jupyter Notebooks |
+| containers | Dockerfiles for the work-plan and baseline images |
+| data | Local source Parquet directory |
+| k8s | Kubernetes PVC, Pod and Job templates |
+| notebooks | The NRP notebook sequence |
 | notebooks/operators | Local work plans, generated Jobs, results and logs |
-| scripts | Python scripts used by the images and notebooks |
+| scripts | Python code for generating work plans and preprocessing |
 | tests | Synthetic data test |
 
-## 2. Supply the data
+The telemetry stays outside Git and the container build. If Git already tracks a telemetry file, remove it from tracking before pushing. Adding a file to .gitignore only applies to untracked files.
 
-Place the existing MayFly.zip into the data directory, or place the extracted Parquets under data/parquets. Do not supply both.
+## 2. Build the images
 
-The files should have the detector-day naming convention (e.g. TH252_NB-901-20261025.parquet). The Parquets must contain timezone-aware date_time values and the available counts, occupancy, speed or espeed measurements.
+Commit the code and push it to GitLab. The Kaniko pipeline builds and publishes two images.
 
-The data image will contain the Parquets rather than the PVC itself. When the data initialization Job runs in NRP, it copies these Parquets to the PVC for the other Jobs to utilize. Given the size of the original data, confirm the repository, file size and registry limits before uploading. If using Git LFS or another approved data staging process, ensure the actual bytes are available to the GitLab runner in the data directory before the image is built.
-
-The actual Mayfly data is not included in this ZIP.
-
-## 3. Build the images
-
-Commit and push the files to GitLab. The existing Kaniko approach has been retained, with each of the following Jobs using its own Dockerfile.
-
-| GitLab Job | Image location |
+| GitLab job | Registry image |
 | --- | --- |
-| build-data | PROJECT/data |
 | build-work-plan | PROJECT/work-plan |
 | build-baseline | PROJECT/baseline |
 
-Each image is tagged with the commit short SHA and latest. Use the same commit SHA for all three images in notebook 01. This allows us to associate our resulting data to the version of the project used to generate it.
+Both images use the commit short SHA and latest tags. Set IMAGE_TAG in notebook 01 to the short SHA from the new build. The work-plan image is also used by the transfer Pod and contains tar, which is required by kubectl cp.
+
+## 3. Prepare the Mayfly data
+
+Make the original detector-day Parquets available in the NRP Jupyter filesystem. Use filenames such as TH252_NB-901-20261025.parquet. Nested directories are supported. Each detector-day filename must be unique. The worker expects timezone-aware date_time values and the available counts, occupancy and speed (or espeed) measurements. Speed must already be in MPH.
+
+Follow [CLOUDSETUP.md](CLOUDSETUP.md) to copy the source directory onto the PVC.
 
 ## 4. Optional local test
 
-Before building the actual data image, you can execute the following from the root of the repository.
+Run the test from the project directory.
 
-```bash
+~~~bash
 python -m pip install -r requirements-notebook.txt
 python tests/smoke.py
-```
+~~~
 
-This will create a temporary synthetic dataset and perform the same steps we will use to generate the corridor data. It does not interact with GitLab or NRP.
-
-If you want to test the full NRP workflow with synthetic data, run the fixture generator before pushing to GitLab:
-
-```bash
-python scripts/make_fixture.py
-```
-
-The generator will create data/MayFly.zip. Use it only when actual data is not already staged. Do not use synthetic results as evidence of actual traffic behavior.
+To generate synthetic Parquets for a separate NRP test, run python scripts/make_fixture.py. The script writes to data/parquets and requires an empty directory. Do not run it against the real telemetry directory.

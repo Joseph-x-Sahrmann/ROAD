@@ -1,5 +1,7 @@
 FROM python:3.12-slim
 WORKDIR /app
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends tar \
+    && rm -rf /var/lib/apt/lists/*
 COPY scripts/work_plan_creator.py .
-RUN command -v tar
 CMD ["python", "/app/work_plan_creator.py"]

@@ -125,14 +125,6 @@ def load_data(db, data_dir, task, config):
 
 
 def aggregate_telemetry(db, task, config):
-    speed_unit = config['speed_unit']
-    if speed_unit == 'mph':
-        speed_scale = 1
-    elif speed_unit == 'km/h':
-        speed_scale = 0.621371192237334
-    else:
-        raise ValueError('Confirm the source speed unit.')
-
     speed_bins = config['min_valid_bins_speed']
     occ_bins = config['min_valid_bins_occupancy']
     detector_count = len(task['detectors'])
@@ -157,7 +149,7 @@ def aggregate_telemetry(db, task, config):
         CREATE TEMP TABLE telemetry_5min AS
         WITH valid_readings AS (
             SELECT cor_id, detector, date_time,
-                CASE WHEN ISFINITE(speed) AND speed >= 0 THEN speed * {speed_scale} END AS speed_mph,
+                CASE WHEN ISFINITE(speed) AND speed >= 0 THEN speed END AS speed_mph,
                 CASE WHEN ISFINITE(counts) AND counts >= 0 AND counts = TRUNC(counts) THEN counts END AS volume_count,
                 CASE WHEN ISFINITE(occupancy) AND occupancy >= 0 THEN occupancy END AS occupancy_pct
             FROM readings

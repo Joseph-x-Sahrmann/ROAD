@@ -1,6 +1,0 @@
-FROM python:3.12-slim
-WORKDIR /app
-COPY scripts/initialize_data.py .
-COPY data/ /seed/
-RUN python -c "from initialize_data import copy_data, SEED_DIR, INPUT_DIR; copy_data(SEED_DIR, INPUT_DIR, check=True)"
-CMD ["python", "/app/initialize_data.py"]
