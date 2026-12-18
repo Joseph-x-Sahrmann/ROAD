@@ -1,0 +1,36 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: __JOB_NAME__
+  labels:
+    app: road-8420
+    road-run: __RUN_ID__
+spec:
+  template:
+    metadata:
+      labels:
+        app: road-8420
+        road-run: __RUN_ID__
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: work-plan-creator
+        image: __IMAGE__
+        command: ["python", "/app/work_plan_creator.py"]
+        volumeMounts:
+        - mountPath: /data
+          name: pod-storage
+        resources:
+          limits:
+            memory: 1Gi
+            cpu: "1"
+          requests:
+            memory: 1Gi
+            cpu: "1"
+      volumes:
+      - name: pod-storage
+        persistentVolumeClaim:
+          claimName: __PVC__
+      restartPolicy: Never
+  backoffLimit: 0
+  activeDeadlineSeconds: 7200

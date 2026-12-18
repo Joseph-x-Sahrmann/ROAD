@@ -1,12 +1,39 @@
-image: ghcr.io/kaniko-build/dist/osscontainertools-kaniko/executor:latest-debug
+image:
+  name: ghcr.io/kaniko-build/dist/osscontainertools-kaniko/executor:latest-debug
+  entrypoint: [""]
 
 stages:
-- build-and-push
+  - build-and-push
 
-build-and-push-job:
+.build-template:
   stage: build-and-push
   variables:
     GODEBUG: "http2client=0"
   script:
-  - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
-  - /kaniko/executor --cache=true --push-retry=10 --context $CI_PROJECT_DIR --dockerfile $CI_PROJECT_DIR/Dockerfile --destination $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA --destination $CI_REGISTRY_IMAGE:latest
+    - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
+    - >
+      /kaniko/executor
+      --cache=true
+      --push-retry=10
+      --context "$CI_PROJECT_DIR"
+      --dockerfile "$CI_PROJECT_DIR/$DOCKERFILE"
+      --destination "$CI_REGISTRY_IMAGE/$IMAGE_NAME:$CI_COMMIT_SHORT_SHA"
+      --destination "$CI_REGISTRY_IMAGE/$IMAGE_NAME:latest"
+
+build-data:
+  extends: .build-template
+  variables:
+    DOCKERFILE: containers/Dockerfile.data
+    IMAGE_NAME: data
+
+build-work-plan:
+  extends: .build-template
+  variables:
+    DOCKERFILE: containers/Dockerfile.work_plan
+    IMAGE_NAME: work-plan
+
+build-baseline:
+  extends: .build-template
+  variables:
+    DOCKERFILE: containers/Dockerfile.baseline
+    IMAGE_NAME: baseline

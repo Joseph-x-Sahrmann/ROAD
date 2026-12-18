@@ -1,0 +1,5 @@
+FROM python:3.12-slim
+WORKDIR /app
+COPY scripts/work_plan_creator.py .
+RUN command -v tar
+CMD ["python", "/app/work_plan_creator.py"]
